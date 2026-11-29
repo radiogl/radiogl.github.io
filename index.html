@@ -2213,14 +2213,42 @@ if ('serviceWorker' in navigator) {
     });
 
     const adContainer = document.getElementById('ad-popup-container');
-    (function(vqdb){
-      var s = document.createElement('script');
-      s.settings = vqdb || {};
-      s.src = "//quarrelsomebitter.com/bcXnVys.dMGLlH0EYzWocb/Aesm_9/uTZ/U/lqk/PJT/cuz/OhDgYH5nMEj/kat/NczhM/4lNCjWk_z/M/wY";
-      s.async = true;
-      s.referrerPolicy = 'no-referrer-when-downgrade';
-      adContainer.appendChild(s);
-    })({});
+    // Banner 300x250 carregat directament a la pàgina (així la xarxa veu el teu domini real).
+    // El codi del banner fa servir document.write, que no funciona un cop la pàgina ja ha carregat,
+    // així que el redirigim temporalment cap al contenidor de l'anunci.
+    window.atOptions = {
+      'key': '5e347fd71ce9f3115f600f5bbc67775e',
+      'format': 'iframe',
+      'height': 250,
+      'width': 300,
+      'params': {}
+    };
+    const originalWrite = document.write;
+    const originalWriteln = document.writeln;
+    const escriureAlContenidor = function (...parts) {
+      const tpl = document.createElement('template');
+      tpl.innerHTML = parts.join('');
+      tpl.content.querySelectorAll('script').forEach(old => {
+        const nou = document.createElement('script');
+        for (const attr of old.attributes) nou.setAttribute(attr.name, attr.value);
+        nou.text = old.textContent;
+        old.replaceWith(nou);
+      });
+      adContainer.appendChild(tpl.content);
+    };
+    const restaurarWrite = () => {
+      document.write = originalWrite;
+      document.writeln = originalWriteln;
+    };
+    document.write = escriureAlContenidor;
+    document.writeln = escriureAlContenidor;
+    const bannerScript = document.createElement('script');
+    bannerScript.setAttribute('data-cfasync', 'false');
+    bannerScript.src = 'https://bauval.org/22/5e347fd71ce9f3115f600f5bbc67775e';
+    bannerScript.onload = () => setTimeout(restaurarWrite, 500);
+    bannerScript.onerror = restaurarWrite;
+    adContainer.appendChild(bannerScript);
+    setTimeout(restaurarWrite, 8000); // seguretat: no deixar document.write redirigit
 
     setTimeout(() => {
       const closeBtn = document.getElementById('ad-popup-close');
