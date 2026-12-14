@@ -1,6 +1,7 @@
 {
   "name": "Ràdio GL",
   "short_name": "Ràdio GL",
+  "description": "Aplicació oficial de la Ràdio GL, disponible per mòbil, tauletes i ordinadors.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#ffffff",
